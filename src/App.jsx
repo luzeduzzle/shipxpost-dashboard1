@@ -1,11 +1,9 @@
-import Dashboard from "./Dashboard";
+import React from 'react'
 
-function App() {
+const App = () => {
   return (
-    <>
-      <Dashboard />
-    </>
-  );
+    <div>App</div>
+  )
 }
 
-export default App;
+export default App
