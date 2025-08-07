@@ -8,7 +8,7 @@ import {
   FiUser,
   FiChevronDown,
   FiLogOut,
-  FiStar,
+  FiCreditCard,
 } from "react-icons/fi";
 import {
   Box,
@@ -24,62 +24,45 @@ import {
   useMediaQuery,
   useTheme,
   alpha,
-  InputLabel,
-  FormControl,
   Select,
-  MenuItem,
+  FormControl,
   OutlinedInput,
 } from "@mui/material";
-import { PiNoteFill } from "react-icons/pi";
+import { PiNoteFill, PiCurrencyDollarBold } from "react-icons/pi";
 import { FaGift, FaCrown, FaRegBell } from "react-icons/fa";
 import { RiKeyboardBoxFill } from "react-icons/ri";
 import { FaNoteSticky } from "react-icons/fa6";
 import { ArrowDropDown as ArrowDropDownIcon } from "@mui/icons-material";
+import RechargeWalletPopup from "./RechargeWalletPopup";
+import { GrMoney } from "react-icons/gr";
 
 const AppHeader = ({ onMenuClick, themeMode, setThemeMode }) => {
   const [anchorEl, setAnchorEl] = useState(null);
   const [scrolled, setScrolled] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
-  const [showNotificationBadge, setShowNotificationBadge] = useState(true);
+  const [shipment, setShipment] = useState("");
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const open = Boolean(anchorEl);
-
-  // Mock notifications data
-  const notifications = [
-    { id: 1, text: "New shipment created", time: "2 mins ago", read: false },
-    { id: 2, text: "Payment received", time: "1 hour ago", read: true },
-    { id: 3, text: "Customer message", time: "3 hours ago", read: false },
-  ];
+  const [walletBalance, setWalletBalance] = useState(1234.0); // Initial balance
+  const [lastRechargeAmount, setLastRechargeAmount] = useState(0); // Track last recharge
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 10);
-    };
+    const handleScroll = () => setScrolled(window.scrollY > 10);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const handleProfileMenuOpen = (event) => {
-    setAnchorEl(event.currentTarget);
-  };
-
-  const handleMenuClose = () => {
-    setAnchorEl(null);
-  };
-
-  const toggleTheme = () => {
+  const handleProfileMenuOpen = (event) => setAnchorEl(event.currentTarget);
+  const handleMenuClose = () => setAnchorEl(null);
+  const toggleTheme = () =>
     setThemeMode(themeMode === "dark" ? "light" : "dark");
-  };
+  const handleShipmentChange = (event) => setShipment(event.target.value);
 
-  const handleNotificationClick = () => {
-    setShowNotificationBadge(false);
-  };
-
-  const [shipment, setShipment] = React.useState("");
-
-  const handleChange = (event) => {
-    setShipment(event.target.value);
+  const handleRecharge = (amount) => {
+    setWalletBalance((prev) => prev + amount); // Update wallet balance
+    setLastRechargeAmount(amount); // Store last recharge amount
+    setTimeout(() => setLastRechargeAmount(0), 3000); // Reset after 3 sec
   };
 
   return (
@@ -95,7 +78,7 @@ const AppHeader = ({ onMenuClick, themeMode, setThemeMode }) => {
           justifyContent: "space-between",
           p: { xs: 1.2, sm: 1.8 },
           borderRadius: "14px",
-          backgroundColor: alpha(theme.palette.background.paper, 0.95),
+          backgroundColor: alpha(theme.palette.background.paper, 0.98),
           backdropFilter: "blur(12px)",
           boxShadow: scrolled
             ? `0 6px 30px ${alpha(theme.palette.primary.main, 0.1)}`
@@ -112,7 +95,7 @@ const AppHeader = ({ onMenuClick, themeMode, setThemeMode }) => {
           },
         }}
       >
-        {/* Left Section */}
+        {/* Left Section - Menu and Search */}
         <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
           <Tooltip title="Toggle sidebar" arrow>
             <IconButton
@@ -134,32 +117,106 @@ const AppHeader = ({ onMenuClick, themeMode, setThemeMode }) => {
             </IconButton>
           </Tooltip>
 
-          <FormControl fullWidth size="small" focused>
-            <InputLabel id="shipment-select-label">Shipment</InputLabel>
+          <Tooltip
+            title={
+              themeMode === "dark"
+                ? "Switch to light mode"
+                : "Switch to dark mode"
+            }
+            arrow
+          >
+            <IconButton
+              onClick={toggleTheme}
+              sx={{
+                color: "text.primary",
+                p: 1.2,
+                "&:hover": {
+                  backgroundColor: alpha(
+                    themeMode === "dark"
+                      ? theme.palette.warning.light
+                      : theme.palette.info.light,
+                    0.15
+                  ),
+                },
+              }}
+            >
+              <motion.div
+                animate={{ rotate: themeMode === "dark" ? 20 : 0 }}
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.9 }}
+                transition={{ type: "spring", stiffness: 500 }}
+                key={themeMode}
+              >
+                {themeMode === "dark" ? (
+                  <FiSun
+                    style={{
+                      color: alpha(theme.palette.warning.main, 0.9),
+                      fontSize: "1.2rem",
+                    }}
+                  />
+                ) : (
+                  <FiMoon
+                    style={{
+                      color: alpha(theme.palette.info.main, 0.9),
+                      fontSize: "1.2rem",
+                    }}
+                  />
+                )}
+              </motion.div>
+            </IconButton>
+          </Tooltip>
+        </Box>
+
+        {/* Right Section - Theme, Notifications and Profile */}
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+          {/* Theme Toggle */}
+
+          <FormControl sx={{ minWidth: 180 }} size="small">
             <Select
-              labelId="shipment-select-label"
-              id="shipment-select"
               value={shipment}
-              onChange={handleChange}
-              input={<OutlinedInput label="Shipment" />}
+              onChange={handleShipmentChange}
+              displayEmpty
+              input={<OutlinedInput />}
               IconComponent={ArrowDropDownIcon}
+              sx={{
+                borderRadius: "12px",
+                backgroundColor: alpha(theme.palette.background.default, 0.6),
+                "& .MuiSelect-select": {
+                  py: 1,
+                  px: 2,
+                },
+                "& .MuiOutlinedInput-notchedOutline": {
+                  border: "none",
+                },
+              }}
               MenuProps={{
                 PaperProps: {
-                  style: {
-                    maxHeight: 250,
+                  sx: {
+                    mt: 1,
+                    borderRadius: "12px",
+                    boxShadow: `0 8px 24px ${alpha(
+                      theme.palette.primary.main,
+                      0.15
+                    )}`,
+                    "& .MuiMenuItem-root": {
+                      px: 2,
+                      py: 1,
+                    },
                   },
                 },
               }}
             >
-              <MenuItem value="">
-                <em>None</em>
-              </MenuItem>
-              <MenuItem value={10}>Standard Shipping</MenuItem>
-              <MenuItem value={20}>Express Shipping</MenuItem>
-              <MenuItem value={30}>Overnight Shipping</MenuItem>
+              <Menu value="" disabled>
+                Select Shipment
+              </Menu>
+              <MenuItem value="overnight">Shipment(B2C)</MenuItem>
+              <MenuItem value="overnight">NDR</MenuItem>
+              <MenuItem value="overnight">Wallet Transactions</MenuItem>
+              <MenuItem value="overnight">Shipping Charges</MenuItem>
+              <MenuItem value="overnight">Weight Dispute</MenuItem>
+              <MenuItem value="overnight">Shipment(B2B)</MenuItem>
             </Select>
           </FormControl>
-
           <motion.div
             animate={{
               width: searchFocused && !isMobile ? 360 : 280,
@@ -242,121 +299,50 @@ const AppHeader = ({ onMenuClick, themeMode, setThemeMode }) => {
               )}
             </Box>
           </motion.div>
-        </Box>
 
-        {/* Right Section */}
-        <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-          {/* Theme Toggle */}
-          <Tooltip
-            title={
-              themeMode === "dark"
-                ? "Switch to light mode"
-                : "Switch to dark mode"
-            }
-            arrow
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 2,
+              backgroundColor: alpha(theme.palette.background.default, 0.6),
+              borderRadius: "12px",
+              px: 2,
+              py: 0.8,
+              position: "relative",
+            }}
           >
-            <IconButton
-              onClick={toggleTheme}
-              sx={{
-                color: "text.primary",
-                p: 1.2,
-                "&:hover": {
-                  backgroundColor: alpha(
-                    themeMode === "dark"
-                      ? theme.palette.warning.light
-                      : theme.palette.info.light,
-                    0.15
-                  ),
-                },
+            <PiCurrencyDollarBold
+              style={{
+                color: theme.palette.success.main,
+                fontSize: "1.2rem",
               }}
-            >
-              <motion.div
-                animate={{ rotate: themeMode === "dark" ? 20 : 0 }}
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
-                transition={{ type: "spring", stiffness: 500 }}
-                key={themeMode}
-              >
-                {themeMode === "dark" ? (
-                  <FiSun
-                    style={{
-                      color: alpha(theme.palette.warning.main, 0.9),
-                      fontSize: "1.2rem",
-                    }}
-                  />
-                ) : (
-                  <FiMoon
-                    style={{
-                      color: alpha(theme.palette.info.main, 0.9),
-                      fontSize: "1.2rem",
-                    }}
-                  />
-                )}
-              </motion.div>
-            </IconButton>
-          </Tooltip>
+            />
+            <Typography variant="body2" fontWeight={600}>
+              ₹{walletBalance.toFixed(2)}
+            </Typography>
 
-          {/* Notifications */}
-          <Tooltip title="Notifications" arrow>
-            <IconButton
-              onClick={handleNotificationClick}
-              sx={{
-                position: "relative",
-                color: "text.primary",
-                p: 1.2,
-                "&:hover": {
-                  backgroundColor: alpha(theme.palette.primary.main, 0.08),
-                },
-              }}
-            >
-              <AnimatePresence>
-                {showNotificationBadge && (
-                  <motion.span
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    exit={{ scale: 0 }}
-                    style={{
-                      position: "absolute",
-                      top: 10,
-                      right: 10,
-                      width: 8,
-                      height: 8,
-                      backgroundColor: theme.palette.error.main,
-                      borderRadius: "50%",
-                      zIndex: 1,
-                    }}
-                  />
-                )}
-              </AnimatePresence>
-              <Badge
-                badgeContent={notifications.filter((n) => !n.read).length}
-                color="error"
-                overlap="circular"
-                sx={{
-                  "& .MuiBadge-badge": {
-                    right: 6,
-                    top: 8,
-                    fontSize: "0.6rem",
-                    fontWeight: 700,
-                    minWidth: 18,
-                    height: 18,
-                  },
-                }}
-              >
-                <motion.div
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.95 }}
+            {/* Show "+₹X" when recharge happens */}
+            <AnimatePresence>
+              {lastRechargeAmount > 0 && (
+                <motion.span
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.3 }}
+                  style={{
+                    color: theme.palette.success.main,
+                    fontWeight: 600,
+                    marginLeft: "8px",
+                  }}
                 >
-                  <FaRegBell
-                    style={{
-                      fontSize: "1.1rem",
-                      color: alpha(theme.palette.text.primary, 0.9),
-                    }}
-                  />
-                </motion.div>
-              </Badge>
-            </IconButton>
-          </Tooltip>
+                  +₹{lastRechargeAmount.toFixed(2)}
+                </motion.span>
+              )}
+            </AnimatePresence>
+
+            <RechargeWalletPopup onRecharge={handleRecharge} />
+          </Box>
 
           {/* User Profile */}
           <motion.div
@@ -536,7 +522,7 @@ const AppHeader = ({ onMenuClick, themeMode, setThemeMode }) => {
               <FiUser size={16} />
             </Box>
             <Typography variant="body2" fontSize="0.9rem">
-              My Branded
+              My Profile
             </Typography>
           </MenuItem>
 
@@ -554,10 +540,10 @@ const AppHeader = ({ onMenuClick, themeMode, setThemeMode }) => {
                 borderRadius: "8px",
               }}
             >
-              <PiNoteFill size={16} />
+              <FiCreditCard size={16} />
             </Box>
             <Typography variant="body2" fontSize="0.9rem">
-              Current Plan
+              Payment Methods
             </Typography>
           </MenuItem>
 
@@ -600,10 +586,10 @@ const AppHeader = ({ onMenuClick, themeMode, setThemeMode }) => {
                 borderRadius: "8px",
               }}
             >
-              <FiStar size={16} />
+              <GrMoney size={16} />
             </Box>
             <Typography variant="body2" fontSize="0.9rem">
-              Rate Us
+              Early COD
             </Typography>
           </MenuItem>
 

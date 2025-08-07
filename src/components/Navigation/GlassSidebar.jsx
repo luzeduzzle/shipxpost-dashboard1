@@ -1,6 +1,6 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { useLocation, Link } from "react-router-dom";
+import { useLocation, Link, useNavigate } from "react-router-dom";
 import {
   FiHome,
   FiTruck,
@@ -13,6 +13,7 @@ import {
   FiDatabase,
 } from "react-icons/fi";
 import { Box, Tooltip, Typography } from "@mui/material";
+import WalletCard from "../Cards/WalletCard";
 
 const navItems = [
   { icon: <FiHome />, label: "Dashboard", path: "/" },
@@ -27,6 +28,20 @@ const navItems = [
 
 const GlassSidebar = ({ open, isMobile }) => {
   const location = useLocation();
+  const navigate = useNavigate();
+
+  // Handle navigation with proper state management
+  const handleNavigation = (path) => {
+    navigate(path, { replace: true });
+  };
+
+  // Check if current path matches exactly or starts with (for nested routes)
+  const isActive = (path) => {
+    return (
+      location.pathname === path ||
+      (path !== "/" && location.pathname.startsWith(path))
+    );
+  };
 
   return (
     <motion.div
@@ -38,7 +53,7 @@ const GlassSidebar = ({ open, isMobile }) => {
         height: "100vh",
         backdropFilter: "blur(16px) saturate(180%)",
         WebkitBackdropFilter: "blur(16px) saturate(180%)",
-        backgroundColor: "black",
+        backgroundColor: "rgba(0, 0, 0, 0.8)",
         borderRight: "1px solid rgba(255, 255, 255, 0.1)",
         zIndex: 1100,
         display: "flex",
@@ -61,7 +76,8 @@ const GlassSidebar = ({ open, isMobile }) => {
             sx={{
               color: "white",
               fontWeight: 700,
-              background: "linear-gradient(90deg, #ffffffff 0%, #d4d1d8ff 100%)",
+              background:
+                "linear-gradient(90deg, #ffffffff 0%, #d4d1d8ff 100%)",
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
             }}
@@ -79,7 +95,13 @@ const GlassSidebar = ({ open, isMobile }) => {
             placement="right"
             arrow
           >
-            <Link to={item.path} style={{ textDecoration: "none" }}>
+            <Box
+              onClick={() => handleNavigation(item.path)}
+              sx={{
+                textDecoration: "none",
+                cursor: "pointer",
+              }}
+            >
               <motion.div
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -91,10 +113,9 @@ const GlassSidebar = ({ open, isMobile }) => {
                   margin: "4px 0",
                   borderRadius: "8px",
                   color: "white",
-                  backgroundColor:
-                    location.pathname === item.path
-                      ? "rgba(99, 102, 241, 0.2)"
-                      : "transparent",
+                  backgroundColor: isActive(item.path)
+                    ? "rgba(99, 102, 241, 0.2)"
+                    : "transparent",
                   transition: "all 0.3s ease",
                 }}
                 whileHover={{
@@ -109,10 +130,9 @@ const GlassSidebar = ({ open, isMobile }) => {
                     width: 24,
                     height: 24,
                     mr: open ? 2 : 0,
-                    color:
-                      location.pathname === item.path
-                        ? "#6366F1"
-                        : "rgba(255, 255, 255, 0.8)",
+                    color: isActive(item.path)
+                      ? "#6366F1"
+                      : "rgba(255, 255, 255, 0.8)",
                   }}
                 >
                   {item.icon}
@@ -122,17 +142,16 @@ const GlassSidebar = ({ open, isMobile }) => {
                     variant="body2"
                     sx={{
                       fontWeight: 500,
-                      color:
-                        location.pathname === item.path
-                          ? "white"
-                          : "rgba(255, 255, 255, 0.8)",
+                      color: isActive(item.path)
+                        ? "white"
+                        : "rgba(255, 255, 255, 0.8)",
                     }}
                   >
                     {item.label}
                   </Typography>
                 )}
               </motion.div>
-            </Link>
+            </Box>
           </Tooltip>
         ))}
       </Box>
@@ -146,27 +165,7 @@ const GlassSidebar = ({ open, isMobile }) => {
             borderTop: "1px solid rgba(255, 255, 255, 0.1)",
           }}
         >
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            style={{
-              width: "100%",
-              padding: "12px 16px",
-              borderRadius: "8px",
-              background: "linear-gradient(90deg, #6366F1 0%, #A855F7 100%)",
-              color: "white",
-              border: "none",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              cursor: "pointer",
-              fontWeight: 600,
-              fontSize: "0.875rem",
-            }}
-          >
-            <FiPlus style={{ marginRight: "8px" }} />
-            New Shipment
-          </motion.button>
+          <WalletCard />
         </Box>
       )}
     </motion.div>

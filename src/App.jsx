@@ -3,7 +3,6 @@ import { ThemeProvider, createTheme } from "@mui/material/styles";
 import { MotionConfig } from "framer-motion";
 import CssBaseline from "@mui/material/CssBaseline";
 import Dashboard from "./components/Dashboard";
-import { DashboardProvider } from "./contexts/DashboardContext";
 import "./styles/global.css";
 import "@fontsource/poppins";
 import "@fontsource/space-grotesk";
@@ -63,14 +62,12 @@ const App = () => {
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <MotionConfig reducedMotion="user">
-        <DashboardProvider>
-          <Dashboard
-            themeMode={themeMode}
-            setThemeMode={setThemeMode}
-            accentColor={accentColor}
-            setAccentColor={setAccentColor}
-          />
-        </DashboardProvider>
+        <Dashboard
+          themeMode={themeMode}
+          setThemeMode={setThemeMode}
+          accentColor={accentColor}
+          setAccentColor={setAccentColor}
+        />
       </MotionConfig>
     </ThemeProvider>
   );

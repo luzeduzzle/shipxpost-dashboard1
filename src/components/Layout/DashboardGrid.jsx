@@ -1,28 +1,28 @@
-import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Box, useMediaQuery, useTheme } from '@mui/material';
-import StatsOverview from '../Cards/StatsOverview';
-import AnalyticsChart from '../Cards/AnalyticsChart';
-import RecentShipments from '../Dashboard/RecentShipments';
-import AiInsights from '../AI/AiInsights';
-import LiveShipmentMap from '../Widgets/LiveShipmentMap';
-import PerformanceMetrics from '../Cards/PerformanceMetrics';
-import ResourceAllocation from '../Widgets/ResourceAllocation';
-import AIComponent from '../AI/AIComponent';
+import React from "react";
+import { motion } from "framer-motion";
+import { Box, useMediaQuery, useTheme } from "@mui/material";
+import StatsOverview from "../Cards/StatsOverview";
+import PerformanceMetrics from "../Cards/PerformanceMetrics";
+import NDRAnalyticsCard from "../Cards/NDRAnalyticsCard";
+import ImageCarousel from "../Cards/ImageCarousel";
+import CourierStatusTable from "../Cards/CourierStatusTable";
+import TopDestinationsCard from "../Cards/TopDestinationsCard";
+import PaymentWiseLoadCard from "../Cards/PaymentWiseLoadCard";
 
 const DashboardGrid = () => {
   const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
-  
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
+  const isTablet = useMediaQuery(theme.breakpoints.between("sm", "lg"));
+
   const gridVariants = {
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: 0.1,
-        delayChildren: 0.2
-      }
-    }
+        staggerChildren: 0.15,
+        delayChildren: 0.1,
+      },
+    },
   };
 
   const itemVariants = {
@@ -32,91 +32,91 @@ const DashboardGrid = () => {
       y: 0,
       transition: {
         duration: 0.5,
-        ease: "easeOut"
-      }
-    }
+        ease: [0.16, 1, 0.3, 1],
+      },
+    },
   };
 
   return (
-    <Box 
+    <Box
       component={motion.div}
       initial="hidden"
       animate="visible"
       variants={gridVariants}
       sx={{
-        display: 'grid',
-        gridTemplateColumns: isMobile ? '1fr' : 'repeat(12, 1fr)',
+        display: "grid",
+        gridTemplateColumns: isMobile ? "1fr" : "repeat(12, 1fr)",
         gap: 3,
         p: isMobile ? 2 : 3,
+        width: "100%",
+        maxWidth: "100%",
+        overflowX: "hidden",
       }}
     >
-      {/* Row 1 - Stats Overview */}
-      <Box 
+      {/* Row 1 - Carousel */}
+      <Box
         component={motion.div}
         variants={itemVariants}
-        sx={{ 
-          gridColumn: isMobile ? '1 / -1' : 'span 12',
-          display: 'grid',
-          gridTemplateColumns: isMobile ? '1fr' : 'repeat(4, 1fr)',
-          gap: 3
+        sx={{
+          gridColumn: "1 / -1",
+          height: isMobile ? "auto" : "180px",
+        }}
+      >
+        <ImageCarousel />
+      </Box>
+
+      {/* Row 2 - Stats Overview */}
+      <Box
+        component={motion.div}
+        variants={itemVariants}
+        sx={{
+          gridColumn: "1 / -1",
         }}
       >
         <StatsOverview />
       </Box>
-      
-      {/* Row 2 - Main Content */}
-      <Box 
+
+      {/* Row 3 - NDR Analytics */}
+      <Box
         component={motion.div}
         variants={itemVariants}
-        sx={{ 
-          gridColumn: isMobile ? '1 / -1' : 'span 8',
-          display: 'grid',
-          gridTemplateColumns: '1fr',
-          gap: 3,
+        sx={{
+          gridColumn: "1 / -1",
         }}
       >
-        <AnalyticsChart />
+        <NDRAnalyticsCard />
+      </Box>
+
+      {/* Row 4 - Performance Metrics & Courier Status */}
+      <Box
+        component={motion.div}
+        variants={itemVariants}
+        sx={{
+          gridColumn: "1 / -1",
+          display: "grid",
+          gridTemplateColumns: isMobile ? "1fr" : isTablet ? "1fr 1fr" : "2fr 3fr",
+          gap: 3,
+          minHeight: "400px",
+        }}
+      >
         <PerformanceMetrics />
+        <CourierStatusTable />
       </Box>
-      
-      <Box 
+
+      {/* Row 5 - Top Destinations & Payment Wise Load */}
+      <Box
         component={motion.div}
         variants={itemVariants}
-        sx={{ 
-          gridColumn: isMobile ? '1 / -1' : 'span 4',
-          display: 'grid',
-          gridTemplateColumns: '1fr',
+        sx={{
+          gridColumn: "1 / -1",
+          display: "grid",
+          gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr",
           gap: 3,
+          minHeight: "400px",
         }}
       >
-        <RecentShipments />
-        <ResourceAllocation />
-      </Box>
-      
-      {/* Row 3 - AI Section */}
-      <Box 
-        component={motion.div}
-        variants={itemVariants}
-        sx={{ 
-          gridColumn: isMobile ? '1 / -1' : 'span 6',
-          minHeight: '400px'
-        }}
-      >
-        <LiveShipmentMap />
-      </Box>
-      
-      <Box 
-        component={motion.div}
-        variants={itemVariants}
-        sx={{ 
-          gridColumn: isMobile ? '1 / -1' : 'span 6',
-          display: 'grid',
-          gridTemplateColumns: '1fr',
-          gap: 3
-        }}
-      >
-        <AiInsights />
-        <AIComponent />
+        <TopDestinationsCard />
+        <PaymentWiseLoadCard />
       </Box>
     </Box>
   );
