@@ -9,7 +9,6 @@ import {
   FiPieChart,
   FiMap,
   FiMessageSquare,
-  FiSettings,
   FiPlus,
   FiDatabase,
 } from "react-icons/fi";
@@ -39,7 +38,7 @@ const GlassSidebar = ({ open, isMobile }) => {
         height: "100vh",
         backdropFilter: "blur(16px) saturate(180%)",
         WebkitBackdropFilter: "blur(16px) saturate(180%)",
-        backgroundColor: "rgba(15, 23, 42, 0.7)",
+        backgroundColor: "black",
         borderRight: "1px solid rgba(255, 255, 255, 0.1)",
         zIndex: 1100,
         display: "flex",
@@ -62,7 +61,7 @@ const GlassSidebar = ({ open, isMobile }) => {
             sx={{
               color: "white",
               fontWeight: 700,
-              background: "linear-gradient(90deg, #6366F1 0%, #A855F7 100%)",
+              background: "linear-gradient(90deg, #ffffffff 0%, #d4d1d8ff 100%)",
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
             }}
